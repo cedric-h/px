@@ -44,6 +44,32 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
     return SDL_APP_CONTINUE;
 }
 
+static void plot_line(SDL_Surface *surface, int x0, int y0, int x1, int y1) {
+    uint32_t *pixels = (Uint32 *)surface->pixels;
+    int pitch = surface->pitch / sizeof(uint32_t);
+
+    int dx = SDL_abs(x1 - x0);
+    int sx = x0 < x1 ? 1 : -1;
+    int dy = -SDL_abs(y1 - y0);
+    int sy = y0 < y1 ? 1 : -1;
+    int error = dx + dy;
+
+    while (true) {
+        pixels[y0 * pitch + x0] = SDL_MapSurfaceRGBA(surface, 0xff, 0xff, 0xff, 0xff);
+
+        int e2 = 2 * error;
+        if (e2 >= dy) {
+            if (x0 == x1) break;
+            error += dy;
+            x0 += sx;
+        } else if (e2 <= dx) {
+            if (y0 == y1) break;
+            error += dx;
+            y0 += sy;
+        }
+    }
+}
+
 SDL_AppResult SDL_AppIterate(void *appstate) {
     SDL_Surface *surface = SDL_GetWindowSurface(window);
     if (surface == NULL) {
@@ -51,21 +77,10 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
         return SDL_APP_FAILURE;
     }
 
-    uint32_t *pixels = (Uint32 *)surface->pixels;
-    int pitch = surface->pitch / sizeof(Uint32);
+    SDL_ClearSurface(surface, 0, 0, 0, 255);
 
-    for (int y = 0; y < surface->h; y++) {
-        for (int x = 0; x < surface->w; x++) {
-            uint8_t r = (Uint8)(x * 255 / surface->w);
-            uint8_t g = (Uint8)(y * 255 / surface->h);
-            uint8_t b = 128;
-
-            pixels[y * pitch + x] = (((x/15) ^ (y/15))&2)
-                ? SDL_MapSurfaceRGBA(surface, r, g, b, 0xFF)
-                : SDL_MapSurfaceRGBA(surface, r, g, b, 0x11)
-                ; 
-        }
-    }
+    plot_line(surface, 0, 0, 100, 100);
+    plot_line(surface, 0, 100, 100, 0);
 
     SDL_UpdateWindowSurface(window);
 
