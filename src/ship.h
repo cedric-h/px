@@ -1,0 +1,18 @@
+#include <SDL3/SDL.h>
+
+typedef struct {
+    /* the point, the tip of the ship; where bullets come out of */
+    float x, y;
+
+    /* fx and fy here represent the forward vector for the ship */
+    float fx, fy;
+
+    struct {
+        /* f is rotational, p is positional */
+        float p, f;
+    } velocity;
+} ship_Ship;
+
+SDL_AppResult ship_event(ship_Ship *ship, SDL_Event *event);
+void ship_draw(ship_Ship *ship, SDL_Surface *surface);
+void ship_update(ship_Ship *ship);
