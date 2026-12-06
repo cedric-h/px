@@ -68,7 +68,14 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     ship_update(&app.ship);
 
 #if 0
-    plot_line(surface, 200, 200, 400, 300);
+    {
+        SDL_Time t = 0;
+        SDL_GetCurrentTime(&t);
+        float ft = (float)(t/10000000 % 628) / 100.0f;
+        float fx = SDL_cosf(ft);
+        float fy = SDL_sinf(ft);
+        plot_ship(surface, &(ship_Ship) { 200, 200, fx, fy });
+    }
 #else
     ship_draw(&app.ship, surface);
 #endif
