@@ -1,10 +1,15 @@
 #include "common.h"
 #include "ship.h"
 #include "plot.h"
+#include "bullet.h"
 
 static struct {
     bool go_left, go_right, go_forward, go_back;
 } ship_state = {0};
+
+void ship_init(void) {
+    memset(&ship_state, 0, sizeof(ship_state));
+}
 
 void ship_draw(ship_Ship *ship, SDL_Surface *surface) {
     float fx =  ship->fx, fy =  ship->fy; /* ship forward */
@@ -43,6 +48,23 @@ SDL_AppResult ship_event(ship_Ship *ship, SDL_Event *event) {
                 case SDLK_A: ship_state.go_left    = down; break;
                 case SDLK_W: ship_state.go_forward = down; break;
                 case SDLK_S: ship_state.go_back    = down; break;
+
+                case SDLK_SPACE: {
+                    if (ship->bullet_t != 0) break;
+
+                    ship->bullet_t = 100;
+
+                    bullet_shoot((bullet_Bullet) {
+                        .fx = ship->fx,
+                        .fy = ship->fy,
+                        .f = ship->velocity.p + 1.4,
+                        .x = ship->x + ship->fx*15,
+                        .y = ship->y + ship->fy*15,
+                        .t = 1400,
+                    });
+
+                    ship->velocity.p -= 0.5f;
+                } break;
             }
         } break;
     }
@@ -51,10 +73,12 @@ SDL_AppResult ship_event(ship_Ship *ship, SDL_Event *event) {
 }
 
 void ship_update(ship_Ship *ship) {
+    if (ship->bullet_t) ship->bullet_t--;
+
     /* rotation */
     {
-        if (ship_state.go_right) ship->velocity.f -= 0.00002;
-        if (ship_state.go_left ) ship->velocity.f += 0.00002;
+        if (ship_state.go_right) ship->velocity.f -= 0.000035;
+        if (ship_state.go_left ) ship->velocity.f += 0.000035;
         ship->velocity.f = SDL_copysignf(
             px_min(0.02, SDL_fabsf(ship->velocity.f)),
             ship->velocity.f
@@ -76,7 +100,11 @@ void ship_update(ship_Ship *ship) {
         );
         ship->x += ship->fx * ship->velocity.p;
         ship->y += ship->fy * ship->velocity.p;
-        ship->x = px_wrapf(ship->x, 479);
-        ship->y = px_wrapf(ship->y, 479);
+        ship->x = px_wrapscreenf(ship->x);
+        ship->y = px_wrapscreenf(ship->y);
     }
+}
+
+bool ship_collide(ship_Ship *ship) {
+    return true;
 }
