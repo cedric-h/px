@@ -1,7 +1,7 @@
 #include <SDL3/SDL.h>
 
 typedef struct {
-    /* the point, the tip of the ship; where bullets come out of */
+    /* center of mass of the ship; point around which it rotates */
     float x, y;
 
     /* fx and fy here represent the forward vector for the ship */

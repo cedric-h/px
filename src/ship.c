@@ -12,21 +12,24 @@ void ship_draw(ship_Ship *ship, SDL_Surface *surface) {
     float rx =  ship->fy, ry = -ship->fx; /* ship right */
 
     float w = 10.0f;
-    float h = 15.0f;
+    float h =  7.0f;
 
     float lwingx = ship->x + lx*w - fx*h;
     float lwingy = ship->y + ly*w - fy*h;
     float rwingx = ship->x + rx*w - fx*h;
     float rwingy = ship->y + ry*w - fy*h;
 
-    float backx = ship->x - fx*12.0f;
-    float backy = ship->y - fy*12.0f;
+    float backx = ship->x - fx*3.0f;
+    float backy = ship->y - fy*3.0f;
 
-    plot_line(surface, ship->x, ship->y, lwingx, lwingy);
-    plot_line(surface,   backx,   backy, lwingx, lwingy);
+    float frontx = ship->x + fx*17.0f;
+    float fronty = ship->y + fy*17.0f;
 
-    plot_line(surface, ship->x, ship->y, rwingx, rwingy);
-    plot_line(surface,   backx,   backy, rwingx, rwingy);
+    plot_line(surface, frontx, fronty, lwingx, lwingy);
+    plot_line(surface,  backx,  backy, lwingx, lwingy);
+
+    plot_line(surface, frontx, fronty, rwingx, rwingy);
+    plot_line(surface,  backx,  backy, rwingx, rwingy);
 }
 
 SDL_AppResult ship_event(ship_Ship *ship, SDL_Event *event) {
@@ -50,8 +53,12 @@ SDL_AppResult ship_event(ship_Ship *ship, SDL_Event *event) {
 void ship_update(ship_Ship *ship) {
     /* rotation */
     {
-        if (ship_state.go_right) ship->velocity.f += 0.00002;
-        if (ship_state.go_left ) ship->velocity.f -= 0.00002;
+        if (ship_state.go_right) ship->velocity.f -= 0.00002;
+        if (ship_state.go_left ) ship->velocity.f += 0.00002;
+        ship->velocity.f = SDL_copysignf(
+            px_min(0.02, SDL_fabsf(ship->velocity.f)),
+            ship->velocity.f
+        );
         ship->fx +=  ship->fy*ship->velocity.f;
         ship->fy += -ship->fx*ship->velocity.f;
         float len = SDL_sqrtf(ship->fx*ship->fx + ship->fy*ship->fy);
@@ -63,6 +70,10 @@ void ship_update(ship_Ship *ship) {
     {
         if (ship_state.go_forward) ship->velocity.p += 0.002;
         if (ship_state.go_back   ) ship->velocity.p -= 0.002;
+        ship->velocity.p = SDL_copysignf(
+            px_min(2, SDL_fabsf(ship->velocity.p)),
+            ship->velocity.p
+        );
         ship->x += ship->fx * ship->velocity.p;
         ship->y += ship->fy * ship->velocity.p;
         ship->x = px_wrapf(ship->x, 479);

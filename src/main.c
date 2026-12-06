@@ -62,23 +62,31 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
         return SDL_APP_FAILURE;
     }
 
+#if 1
     SDL_ClearSurface(surface, 0, 0, 0, 255);
+#else
+    {
+        Uint32 *pixels = (Uint32 *)surface->pixels;
+        int pitch = surface->pitch / sizeof(Uint32);
+
+        /* draw grid */
+        for (int y = 0; y < INNER_WINDOW_SIZE; y++) {
+            for (int x = 0; x < INNER_WINDOW_SIZE; x++) {
+
+                int sub = 1;
+                uint8_t r = pixels[y * pitch + x] & 0xFF;
+                r = (r < sub) ? 0 : r - sub;
+
+                pixels[y * pitch + x] = SDL_MapSurfaceRGBA(surface, r, r, r, 0xFF);
+            }
+        }
+    }
+#endif
     plot_box(surface, 0, 0, INNER_WINDOW_SIZE, INNER_WINDOW_SIZE);
 
     ship_update(&app.ship);
 
-#if 0
-    {
-        SDL_Time t = 0;
-        SDL_GetCurrentTime(&t);
-        float ft = (float)(t/10000000 % 628) / 100.0f;
-        float fx = SDL_cosf(ft);
-        float fy = SDL_sinf(ft);
-        plot_ship(surface, &(ship_Ship) { 200, 200, fx, fy });
-    }
-#else
     ship_draw(&app.ship, surface);
-#endif
 
     SDL_UpdateWindowSurface(app.window);
 
