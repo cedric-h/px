@@ -11,3 +11,5 @@
 
 #define px_wrapscreenf(x) px_wrapf(x, ps_INNER_WINDOW_SIZE)
 #define px_wrapscreen(x) px_wrap(x, ps_INNER_WINDOW_SIZE+1)
+
+float px_screenwrapped_delta(float x0, float y0);

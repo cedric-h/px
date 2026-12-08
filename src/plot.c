@@ -52,7 +52,7 @@ void plot_box(SDL_Surface *surface, int min_x, int min_y, int max_x, int max_y) 
 }
 
 void plot_clear(SDL_Surface *surface) {
-#if 1
+#if 0
     SDL_ClearSurface(surface, 0, 0, 0, 255);
 #else
     {

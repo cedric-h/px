@@ -65,8 +65,8 @@ bullet_Bullet *bullet_at(float x, float y, float r) {
         bullet_Bullet *b = bullet_state.pool + i;
         if (b->t < 1) continue;
 
-        float dx = b->x - x;
-        float dy = b->y - y;
+        float dx = px_screenwrapped_delta(b->x, x);
+        float dy = px_screenwrapped_delta(b->y, y);
         if (SDL_sqrtf(dx*dx + dy*dy) < r)
             return b;
     }

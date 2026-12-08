@@ -30,8 +30,8 @@ void roid_update(void) {
         /* quadratic wee */
         for (roid_Iter j = {0}; roid_iter(&j);) {
             if (i.roid == j.roid) continue;
-            float dx = i.roid->x - j.roid->x;
-            float dy = i.roid->y - j.roid->y;
+            float dx = px_screenwrapped_delta(i.roid->x, j.roid->x);
+            float dy = px_screenwrapped_delta(i.roid->y, j.roid->y);
             float r = i.roid->r + j.roid->r;
             float d = SDL_sqrtf(dx*dx + dy*dy);
             if (d < r) {
@@ -64,8 +64,8 @@ void roid_draw(SDL_Surface *surface) {
 
 roid_Roid *roid_at(float x, float y, float r) {
     for (roid_Iter i = {0}; roid_iter(&i);) {
-        float dx = i.roid->x - x;
-        float dy = i.roid->y - y;
+        float dx = px_screenwrapped_delta(i.roid->x, x);
+        float dy = px_screenwrapped_delta(i.roid->y, y);
         if (SDL_sqrtf(dx*dx + dy*dy) < (r + i.roid->r))
             return i.roid;
     }
